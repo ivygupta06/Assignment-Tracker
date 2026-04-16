@@ -199,6 +199,11 @@ body {
   font-size: medium;
 }
 
+.status-dropdown {
+  width: 122px;
+  border-radius: 15px;
+}
+
 .card-actions {
   margin-top: 8px;
   display: flex;
@@ -215,34 +220,6 @@ body {
 
 .edit-btn { background: #2563eb; color: white; }
 .delete-btn { background: #dc2626; color: white; }
-
-.modal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.7);
-  justify-content: center;
-  align-items: center;
-}
-
-.modal-content {
-  background: #171a23;
-  padding: 25px;
-  border-radius: 10px;
-  width: 300px;
-}
-
-.modal-content input,
-.modal-content select {
-  width: 100%;
-  margin: 8px 0;
-  padding: 8px;
-}
-
-.close {
-  float: right;
-  cursor: pointer;
-}
 
 .calendar-page {
   width: 100%;
@@ -314,13 +291,16 @@ body {
 }
 
 .calendar-tag {
-  margin-top: 6px;
-  padding: 17px 10px;
-  border-radius: 12px;
-  font-size: 17px;
-  width: 55px;
-  height: 55px;
-    text-align: center;
+  margin-top: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  width: 100%;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .calendar-tag.low { background: #22c55e; color: #000; }

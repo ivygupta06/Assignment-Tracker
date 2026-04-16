@@ -1,8 +1,17 @@
 let assignments = [];
 let editIndex = null;
+let statusFilter = "All";
+
+function setStatusFilter(value) {
+  statusFilter = value;
+  document.getElementById("statusFilterBtn").textContent = value === "All" ? "All Status" : value;
+  renderAssignments();
+}
 
 const list = document.getElementById("assignmentList");
-const modal = document.getElementById("modal");
+const modalEl = document.getElementById("modal");
+const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+const modalLabel = document.getElementById("modalLabel");
 
 const titleInput = document.getElementById("title");
 const subjectInput = document.getElementById("subject");
@@ -11,7 +20,6 @@ const priorityInput = document.getElementById("priority");
 
 const addBtn = document.getElementById("addBtn");
 const saveBtn = document.getElementById("saveAssignment");
-const closeModal = document.getElementById("closeModal");
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -32,6 +40,8 @@ function renderAssignments() {
   list.innerHTML = "";
 
   assignments.forEach((a, index) => {
+    if (statusFilter !== "All" && a.status !== statusFilter) return;
+
     const card = document.createElement("div");
     card.className = "assignment-card";
 
@@ -62,12 +72,16 @@ function renderAssignments() {
 
     <!-- RIGHT STATUS -->
     <div class="card-right">
-      <select class="status-select"
-        onchange="changeStatus(${index}, this.value)">
-        <option value="Pending" ${a.status === "Pending" ? "selected" : ""}>Pending</option>
-        <option value="Submitted" ${a.status === "Submitted" ? "selected" : ""}>Submitted</option>
-        <option value="Missed" ${a.status === "Missed" ? "selected" : ""}>Missed</option>
-      </select>
+      <div class="dropdown">
+        <button class="btn btn-sm btn-outline-light dropdown-toggle status-dropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          ${esc(a.status)}
+        </button>
+        <ul class="dropdown-menu">
+          <li><a class="dropdown-item" href="#" onclick="changeStatus(${index}, 'Pending'); return false;">Pending</a></li>
+          <li><a class="dropdown-item" href="#" onclick="changeStatus(${index}, 'Submitted'); return false;">Submitted</a></li>
+          <li><a class="dropdown-item" href="#" onclick="changeStatus(${index}, 'Missed'); return false;">Missed</a></li>
+        </ul>
+      </div>
     </div>
 
   </div>
@@ -106,7 +120,9 @@ function updateStats() {
 addBtn.onclick = () => {
   editIndex = null;
   clearForm();
-  modal.style.display = "flex";
+  modalLabel.textContent = "Add Assignment";
+  saveBtn.textContent = "Add Assignment";
+  modal.show();
 };
 
 saveBtn.onclick = async () => {
@@ -128,7 +144,7 @@ saveBtn.onclick = async () => {
       await Api.create({ title, subject, deadline, priority, status: "Pending" });
     }
 
-    modal.style.display = "none";
+    modal.hide();
     clearForm();
     await loadAndRender();
   } catch (err) {
@@ -145,7 +161,9 @@ function editAssignment(index) {
   priorityInput.value = a.priority;
 
   editIndex = index;
-  modal.style.display = "flex";
+  modalLabel.textContent = "Edit Assignment";
+  saveBtn.textContent = "Save Changes";
+  modal.show();
 }
 
 async function deleteAssignment(index) {
@@ -159,10 +177,6 @@ async function deleteAssignment(index) {
     if (err.message !== "Unauthorized") alert("Delete failed: " + err.message);
   }
 }
-
-closeModal.onclick = () => {
-  modal.style.display = "none";
-};
 
 function clearForm() {
   titleInput.value = "";
